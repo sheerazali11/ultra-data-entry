@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ultra Responsive Data Entry with Validation & Animation</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin:0; padding:0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    color: #fff;
+  }
+
+  h1 {
+    font-weight: 900;
+    margin-bottom: 1rem;
+    text-align: center;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(255 255 255 / 0.3);
+  }
+
+  form {
+    background: rgba(255 255 255 / 0.1);
+    backdrop-filter: blur(15px);
+    border-radius: 1rem;
+    padding: 2rem 2rem 3rem;
+    max-width: 450px;
+    width: 100%;
+    box-shadow: 0 8px 32px 0 rgba(0 0 0 / 0.3);
+    transition: box-shadow 0.3s ease;
+  }
+  form:focus-within {
+    box-shadow: 0 10px 40px 0 #00ffc8aa;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    user-select: none;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    outline: none;
+    margin-bottom: 1.25rem;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    background: rgba(255 255 255 / 0.15);
+    color: #e0e0e0;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.3);
+  }
+  input:focus {
+    background: rgba(255 255 255 / 0.3);
+    box-shadow: 0 0 8px #00ffcc;
+    color: #fff;
+  }
+
+  input.invalid {
+    border: 2px solid #ff3860;
+    animation: shake 0.3s ease;
+    background: rgba(255 56 96 / 0.15);
+    box-shadow: 0 0 8px #ff3860;
+  }
+
+  .error-msg {
+    color: #ff6f91;
+    font-size: 0.85rem;
+    margin-top: -1rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+
+  button {
+    background: #00ffcc;
+    border: none;
+    padding: 0.8rem 2rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    color: #002b36;
+    cursor: pointer;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px #00ffc8aa;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    user-select: none;
+  }
+  button:hover {
+    background: #00ccaa;
+    transform: scale(1.05);
+    box-shadow: 0 6px 25px #00ffc8dd;
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+
+  /* Data Table Section */
+  .data-section {
+    margin-top: 3rem;
+    max-width: 700px;
+    width: 100%;
+    background: rgba(255 255 255 / 0.05);
+    border-radius: 1rem;
+    padding: 1rem 2rem 2rem;
+    box-shadow: 0 0 40px 5px rgba(0 255 204 / 0.12);
+    overflow-x: auto;
+  }
+
+  .data-section h2 {
+    text-align: center;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #bdecd6;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  thead {
+    background: linear-gradient(90deg, #00ffc8, #00695c);
+    text-transform: uppercase;
+  }
+
+  th, td {
+    padding: 0.85rem 1rem;
+    text-align: left;
+  }
+
+  tbody tr {
+    background: rgba(255 255 255 / 0.1);
+    transition: background-color 0.3s ease;
+    cursor: default;
+  }
+  tbody tr:hover {
+    background: rgba(0 255 204 / 0.15);
+  }
+
+  .btn-edit, .btn-delete {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #00ffcc;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-right: 0.7rem;
+    transition: color 0.3s ease;
+    padding: 0.15rem 0.3rem;
+    border-radius: 0.4rem;
+  }
+  .btn-edit:hover {
+    color: #00ccaa;
+    text-shadow: 0 0 5px #00ccaa;
+  }
+  .btn-delete:hover {
+    color: #ff3860;
+    text-shadow: 0 0 5px #ff3860;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    form, .data-section {
+      padding: 1.5rem 1rem 2rem;
+      max-width: 100%;
+    }
+    button {
+      width: 100%;
+    }
+    table, thead, tbody, th, td, tr {
+      display: block;
+    }
+    thead tr {
+      display: none;
+    }
+    tbody tr {
+      margin-bottom: 1rem;
+      border-radius: 1rem;
+      background: rgba(255 255 255 / 0.12);
+      padding: 1rem;
+    }
+    tbody td {
+      padding-left: 50%;
+      position: relative;
+      text-align: right;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #00775f44;
+    }
+    tbody td::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #00ffc8;
+      text-align: left;
+    }
+    .btn-edit, .btn-delete {
+      margin: 0 0.5rem 0 0;
+      font-size: 1.2rem;
+    }
+  }
+
+  /* Animations */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  @keyframes fadeInUp {
+    0% {opacity: 0; transform: translateY(10px);}
+    100% {opacity: 1; transform: translateY(0);}
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+</style>
+</head>
+<body>
+  <h1>Ultra Responsive Data Entry</h1>
+
+  <form id="entryForm" novalidate autocomplete="off">
+    <label for="name">Full Name *</label>
+    <input type="text" id="name" name="name" placeholder="John Doe" required />
+    <div class="error-msg" id="error-name"></div>
+
+    <label for="email">Email *</label>
+    <input type="email" id="email" name="email" placeholder="john@example.com" required />
+    <div class="error-msg" id="error-email"></div>
+
+    <label for="phone">Phone Number *</label>
+    <input type="tel" id="phone" name="phone" placeholder="+1234567890" pattern="^\+?\d{7,15}$" required />
+    <div class="error-msg" id="error-phone"></div>
+
+    <button type="submit" id="submitBtn">Add Entry</button>
+  </form>
+
+  <section class="data-section" aria-live="polite" aria-relevant="additions removals">
+    <h2>Entries</h2>
+    <table id="dataTable" aria-label="Data entries table" tabindex="0">
+      <thead>
+        <tr>
+          <th scope="col">Full Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Phone Number</th>
+          <th scope="col" style="width: 110px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Entries go here -->
+      </tbody>
+    </table>
+  </section>
+
+<script>
+(() => {
+  const form = document.getElementById('entryForm');
+  const nameInput = form.name;
+  const emailInput = form.email;
+  const phoneInput = form.phone;
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  const errorName = document.getElementById('error-name');
+  const errorEmail = document.getElementById('error-email');
+  const errorPhone = document.getElementById('error-phone');
+
+  const dataTableBody = document.querySelector('#dataTable tbody');
+
+  let entries = [];
+  let editIndex = null;
+
+  // Validation helper
+  function validateInput() {
+    let valid = true;
+
+    // Reset errors
+    [errorName, errorEmail, errorPhone].forEach(e => e.textContent = '');
+    [nameInput, emailInput, phoneInput].forEach(i => i.classList.remove('invalid'));
+
+    // Name: required, min length 3
+    if (!nameInput.value.trim()) {
+      errorName.textContent = 'Full Name is required.';
+      nameInput.classList.add('invalid');
+      valid = false;
+    } else if (nameInput.value.trim().length < 3) {
+      errorName.textContent = 'Name must be at least 3 characters.';
+      nameInput.classList.add('invalid');
+      valid = false;
+    }
+
+    // Email: required, valid format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailInput.value.trim()) {
+      errorEmail.textContent = 'Email is required.';
+      emailInput.classList.add('invalid');
+      valid = false;
+    } else if (!emailRegex.test(emailInput.value.trim())) {
+      errorEmail.textContent = 'Invalid email format.';
+      emailInput.classList.add('invalid');
+      valid = false;
+    }
+
+    // Phone: required, pattern ^\+?\d{7,15}$
+    const phoneRegex = /^\+?\d{7,15}$/;
+    if (!phoneInput.value.trim()) {
+      errorPhone.textContent = 'Phone number is required.';
+      phoneInput.classList.add('invalid');
+      valid = false;
+    } else if (!phoneRegex.test(phoneInput.value.trim())) {
+      errorPhone.textContent = 'Invalid phone number format.';
+      phoneInput.classList.add('invalid');
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  // Render table rows from entries array
+  function renderEntries() {
+    dataTableBody.innerHTML = '';
+    entries.forEach((entry, i) => {
+      const tr = document.createElement('tr');
+      tr.classList.add('fade-in-up');
+      tr.innerHTML = `
+        <td data-label="Full Name">${escapeHtml(entry.name)}</td>
+        <td data-label="Email">${escapeHtml(entry.email)}</td>
+        <td data-label="Phone Number">${escapeHtml(entry.phone)}</td>
+        <td data-label="Actions">
+          <button aria-label="Edit entry ${entry.name}" class="btn-edit" data-index="${i}">✏️</button>
+          <button aria-label="Delete entry ${entry.name}" class="btn-delete" data-index="${i}">🗑️</button>
+        </td>
+      `;
+      dataTableBody.appendChild(tr);
+    });
+  }
+
+  // Escape HTML entities to prevent XSS
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Clear form inputs & errors
+  function clearForm() {
+    form.reset();
+    [errorName, errorEmail, errorPhone].forEach(e => e.textContent = '');
+    [nameInput, emailInput, phoneInput].forEach(i => i.classList.remove('invalid'));
+    editIndex = null;
+    submitBtn.textContent = 'Add Entry';
+  }
+
+  // Handle form submit
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validateInput()) return;
+
+    const newEntry = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      phone: phoneInput.value.trim()
+    };
+
+    if (editIndex === null) {
+      // Add new entry
+      entries.push(newEntry);
+    } else {
+      // Update existing entry
+      entries[editIndex] = newEntry;
+    }
+
+    renderEntries();
+    clearForm();
+  });
+
+  // Handle clicks on edit/delete buttons using event delegation
+  dataTableBody.addEventListener('click', e => {
+    const target = e.target;
+    if (target.classList.contains('btn-edit')) {
+      const idx = Number(target.dataset.index);
+      if (entries[idx]) {
+        // Populate form with existing entry data
+        nameInput.value = entries[idx].name;
+        emailInput.value = entries[idx].email;
+        phoneInput.value = entries[idx].phone;
+        editIndex = idx;
+        submitBtn.textContent = 'Update Entry';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } else if (target.classList.contains('btn-delete')) {
+      const idx = Number(target.dataset.index);
+      if (entries[idx]) {
+        if (confirm(`Delete entry "${entries[idx].name}"?`)) {
+          entries.splice(idx, 1);
+          renderEntries();
+          if (editIndex === idx) {
+            clearForm();
+          }
+        }
+      }
+    }
+  });
+
+  // Optional: live validation on input change
+  [nameInput, emailInput, phoneInput].forEach(input => {
+    input.addEventListener('input', () => {
+      validateInput();
+    });
+  });
+
+  // Initial render (empty)
+  renderEntries();
+})();
+</script>
+</body>
+</html>
